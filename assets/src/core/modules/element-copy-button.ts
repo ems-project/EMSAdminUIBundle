@@ -1,5 +1,4 @@
-import type { EmsModule } from '../types/emsModule'
-import notifications from '../components/notifications'
+import type { EmsModule } from '../types/ems-module.ts'
 
 const SELECTOR = 'button[data-copy-text], button[data-copy-target]'
 const FEEDBACK_DURATION = 2000
@@ -10,7 +9,7 @@ interface Feedback {
     timeoutId: ReturnType<typeof setTimeout>
 }
 
-export default class CopyButton implements EmsModule {
+export default class ElementCopyButton implements EmsModule {
     private readonly pending = new WeakSet<HTMLButtonElement>()
     private readonly feedback = new Map<HTMLButtonElement, Feedback>()
 
@@ -53,7 +52,7 @@ export default class CopyButton implements EmsModule {
 
             this.resetFeedback(button)
             this.setStatus(button, message)
-            notifications.addErrorMessages([message])
+            document.dispatchEvent(new CustomEvent('ems:error', { detail: [message] }))
         } finally {
             this.pending.delete(button)
         }
@@ -79,7 +78,7 @@ export default class CopyButton implements EmsModule {
         this.feedback.set(button, {
             icon,
             originalClass,
-            timeoutId: setTimeout(() => this.resetFeedback(button), FEEDBACK_DURATION),
+            timeoutId: setTimeout(() => this.resetFeedback(button), FEEDBACK_DURATION)
         })
     }
 
